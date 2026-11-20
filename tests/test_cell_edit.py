@@ -230,11 +230,40 @@ def test_비정기도_회차를_올리면_새_회차(api):
     assert ep(api, "2026-11-20", 15) == 4
 
 
-def test_직전보다_낮추면_그_칸만_재방(api):
-    assert api.cell_override("2026-11-10", 11, 30)["ok"]
+def test_직전보다_낮추면_본방_번호_바로잡기(api):
+    r = api.cell_override("2026-11-10", 11, 30)
+    assert r["ok"]
     c = cell(api, "2026-11-10", 11)
-    assert c["kind"] == "재방" and c["episode"] == 30
-    assert ep(api, "2026-11-17", 11) == 42
+    assert c["kind"] == "본방" and c["episode"] == 30
+    assert ep(api, "2026-11-14", 18) == 30                   # 뒤 재방이 따라감
+    assert ep(api, "2026-11-17", 11) == 31                   # 다음 본방이 이어받음
+
+
+def test_재현_본방_자리에서_30_29_28_낮추기():
+    a = Api(prepare().config)
+    r = a.save_program({"name": "바로잡기", "category": "교양", "cycle_type": "weekly", "start_episode": 30, "slots": [
+        {"weekday": 2, "hour": 12, "role": "본방", "valid_from": "2026-01-05"},
+        {"weekday": 3, "hour": 17, "role": "재방", "valid_from": "2026-01-05"},
+        {"weekday": 6, "hour": 17, "role": "재방", "valid_from": "2026-01-05"}]})
+    assert r["ok"], r
+    assert a.generate_month(2026, 11, "all")["ok"]
+    assert ep(a, "2026-11-04", 12) == 30
+    assert a.cell_override("2026-11-04", 12, 29)["ok"]       # 직전과 같음 → 재방
+    c = cell(a, "2026-11-04", 12)
+    assert c["kind"] == "재방" and c["episode"] == 29
+    r = a.cell_override("2026-11-04", 12, 28)                # 직전보다 낮음 → 본방 28
+    assert r["ok"] and "바로잡기" in r["message"], r
+    c = cell(a, "2026-11-04", 12)
+    assert c["kind"] == "본방" and c["episode"] == 28
+    assert ep(a, "2026-11-05", 17) == 28 and ep(a, "2026-11-08", 17) == 28
+    assert ep(a, "2026-11-11", 12) == 29                     # 다음 본방은 자동 29
+    # 다음 본방 자리 칸이 재방으로 바뀐 뒤 29로 지정 → 본방(직전+1)
+    assert a.cell_override("2026-11-11", 12, 28)["ok"]
+    assert cell(a, "2026-11-11", 12)["kind"] == "재방"
+    assert a.cell_override("2026-11-11", 12, 29)["ok"]
+    c = cell(a, "2026-11-11", 12)
+    assert c["kind"] == "본방" and c["episode"] == 29
+    assert a.get_cell("2026-11-11", 12)["cell"]["rerun_episode_override"] is None
 
 
 def test_재방_자리는_올려도_본방이_안됨(api):

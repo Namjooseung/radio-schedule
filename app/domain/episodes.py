@@ -4,6 +4,8 @@
 - 본방 회차 = 시작 회차 + 그 시점 이전까지 실제로 나간 본방 횟수.
   결방은 칸이 없으니 세지 않는다 → 다음 본방이 그 회차를 이어받는다.
 - 본방 회차를 수동 지정하면 그 칸이 그 회차가 되고, 다음 본방은 거기서 1씩 이어진다.
+- 회차 −/+ 버튼(plan_episode_change): 본방 자리 칸에서 직전 회차보다 낮추면 재방이 아니라
+  본방 번호 바로잡기(그 칸이 그 회차가 되고 뒤가 이어받음). 재방 자리 칸만 그 칸만 바뀐다.
 - 재방 회차 = 수동 지정이 있으면 그 값(그 칸만), 없으면 그 시점 직전 본방의 회차.
 - 앱 안에 아직 본방이 없을 때의 재방:
   - 시작 회차 N > 1 이면 앱 이전에 N-1화까지 나간 것으로 보고 N-1화.
@@ -62,16 +64,15 @@ def plan_episode_change(value: int, previous: int, in_main_slot: bool) -> tuple[
     본방 자리 칸은 직전 회차와 비교해 칸 종류까지 정한다 (비정기도 같다).
     - 직전보다 크면 새 회차 = 본방. 직전+1이면 자동 계산과 같으므로 지정하지 않는다.
     - 직전과 같으면 그날은 새 회차 없음 = 재방. 다음 본방이 이 회차를 이어받는다.
-    - 직전보다 작으면 예전 회차를 다시 내는 재방 (그 칸만).
+    - 직전보다 작으면 본방 번호 바로잡기 = 본방. 그 칸이 그 회차가 되고
+      뒤 재방·다음 본방이 거기서 이어받는다 (2026-11-20 사용자 결정).
     재방 자리 칸은 언제나 재방이고 그 칸만 바뀐다.
     """
     if not in_main_slot:
         return "재방", value
-    if value > previous:
-        return "본방", None if value == previous + 1 else value
     if value == previous:
         return "재방", None
-    return "재방", value
+    return "본방", None if value == previous + 1 else value
 
 
 def episodes_by_program(

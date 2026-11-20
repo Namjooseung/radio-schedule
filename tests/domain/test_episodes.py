@@ -133,7 +133,29 @@ def test_본방_자리_회차_변경():
     assert plan(42, 41, True) == ("본방", None)      # 직전+1: 자동 계산과 같음
     assert plan(45, 41, True) == ("본방", 45)        # 건너뛰기: 다음 본방은 46
     assert plan(41, 41, True) == ("재방", None)      # 새 회차 없음
-    assert plan(30, 41, True) == ("재방", 30)        # 앙코르
+    assert plan(40, 41, True) == ("본방", 40)        # 낮추면 본방 번호 바로잡기
+    assert plan(30, 41, True) == ("본방", 30)
+
+
+def test_재현_본방_낮추기_29_28_후_뒤가_이어받음():
+    from app.domain.episodes import plan_episode_change as plan, previous_episode
+    # 시작 22, 직전 본방 29. 수 12시 본방(30화), 재방 목·일 17시
+    # 과거 본방 8칸 → 22..29, 직전 29
+    past = [cell(f"2026-09-{d:02d}", 12, "p") for d in (2, 9, 16, 23, 30)] + \
+           [cell(f"2026-10-{d:02d}", 12, "p") for d in (7, 14, 21)]
+    assert previous_episode(past, 22, (D("2026-11-04"), 12)) == 29
+    assert plan(29, 29, True) == ("재방", None)
+    assert plan(28, 29, True) == ("본방", 28)
+    w1 = cell("2026-11-04", 12, "p", override=28)
+    cells = [*past, w1, cell("2026-11-05", 17, "p", "재방"), cell("2026-11-08", 17, "p", "재방"),
+             cell("2026-11-11", 12, "p"), cell("2026-11-12", 17, "p", "재방")]
+    eps = _eps(cells, 22)
+    assert eps[("2026-11-04", 12)] == 28
+    assert eps[("2026-11-05", 17)] == 28 and eps[("2026-11-08", 17)] == 28
+    assert eps[("2026-11-11", 12)] == 29
+    assert eps[("2026-11-12", 17)] == 29
+    # 다음 본방 자리(재방으로 바뀐 상태)를 29로: 직전이 28이므로 직전+1 = 본방, 지정 없음
+    assert plan(29, 28, True) == ("본방", None)
 
 
 def test_재방_자리는_그_칸만():

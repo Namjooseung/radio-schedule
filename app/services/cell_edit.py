@@ -422,6 +422,7 @@ def set_override(conn: sqlite3.Connection, d_raw: Any, hour_raw: Any, episode: A
     name = _names(conn).get(row["program_id"], "?")
 
     kind, override = row["kind"], None
+    in_main, previous = False, 0
     if ep is not None:
         in_main = row["kind"] == "본방" or not rerun_mark_map(conn, d, d).get((d, hour), True)
         rule = schedule_repo.program_rules(conn).get(row["program_id"])
@@ -433,7 +434,11 @@ def set_override(conn: sqlite3.Connection, d_raw: Any, hour_raw: Any, episode: A
         schedule_repo.update_cell(conn, d, hour, kind=kind, rerun_episode_override=override, source="manual")
         if ep is None:
             return f"{_label(d, hour)} {name} 회차 자동 계산으로"
-        return f"{_label(d, hour)} {name} {ep}화 ({'새 회차' if kind == '본방' else '재방'})"
+        if kind == "본방":
+            note = "회차 바로잡기" if in_main and ep <= previous else "새 회차"
+        else:
+            note = "재방"
+        return f"{_label(d, hour)} {name} {ep}화 ({note})"
     return _run_edit(conn, d, hour, "회차 지정", fn, affects_episodes="본방" in (kind, row["kind"]))
 
 
