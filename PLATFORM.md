@@ -51,6 +51,8 @@ SoneFM.exe --cli <명령> --input 입력.json --result 결과.json              
 | `month` | `get_month` 결과 전체 |
 | `set-prep` | `prep_status` 변경 (서비스 경유: 마감 잠금·변경 기록) |
 | `programs` | 프로그램 목록(이름순): id, 이름, 별칭, 시작·종료일, 고정 편성·특집 여부. `active_on`을 주면 그날 방영 중인 것만. 읽기만 함 |
+| `journal` | `year`+`month`(또는 `month: "2026-11"`), `out_dir`(기본 `Documents\SoneFM\보고서\`), `db` → 방송일지 xlsx. 기존 파일은 덮지 않고 `(2)`를 붙임. 읽기만 함. `data`: `file`, `files`, `month`, `month_status`, `warnings`(편성 미확정·빈칸 등) |
+| `report` | 입력은 `journal`과 같음 → 방송실시결과 보고서 hwpx(한글이 있으면 hwp도 `files`에). `data.summary`에 집계 |
 | `check-db` | 받은 편성 데이터 파일 검사 + 이 버전 형식으로 마이그레이션 (**사본에만**) |
 
 - 모두 `db`(편성 데이터 파일 경로)를 받을 수 있고, 없으면 이 PC의 `config.json` DB를 쓴다. 플랫폼은 편성 직원이 내보낸 파일의 **사본**을 넘긴다.
@@ -145,7 +147,7 @@ m["weeks"], m["status"], m["issues"], m["totals"]   # 주 목록, 월 상태, �
 - P0~P8 구현 완료, v1.0.0 설치 파일까지 만듦. 테스트 `pytest -q`.
 - 법정 편성비율 기능 제거(2026-11-13 사용자 결정), 플랫폼용 명령줄 `--cli` 추가(v1.1.0).
 - 방송실시결과 보고서 추가(2026-11-15): 왼쪽 메뉴 보고서 탭, `app/services/report.py` `export_report(conn, year, month, path)` → hwpx(한글 있으면 hwp도). 제작 주체는 자체/외부 둘(마이그레이션 0005), 대중음악 목록 settings `music_program_ids`(0006).
-- 방송일지 만들기 추가(2026-11-15): 왼쪽 메뉴 방송일지 탭, `app/services/journal.py` `export_journal(conn, year, month, path)`. 편성표(계획) 그대로, 달력 날짜 기준 하루 1시트. 명령줄 명령은 아직 없음.
+- 방송일지 만들기 추가(2026-11-15): 왼쪽 메뉴 방송일지 탭, `app/services/journal.py` `export_journal(conn, year, month, path)`. 편성표(계획) 그대로, 달력 날짜 기준 하루 1시트. 명령줄 `journal`(2026-11-24 추가).
 - v1.2.0 (2026-11-17): 엑셀 내보내기 v2 서식, 드라이브 폴더 자동 내보내기, 드라이브에서 가져오기 버튼. 설치 파일 `packaging/Output/SoneFM편성표_Setup.exe`.
 - v1.2.1 (2026-11-20): 회차 −/+ 본방 번호 바로잡기. 설치 파일 경로 동일.
 - 남은 확인: 개발 도구 없는 다른 PC에서 설치 → 실행 → 한 달 편성 생성(사용자 확인 필요), 방송국 PC 윈도우 버전, 프로그램별 재방 자리·시작 회차 목록(PLAN.md 9장).

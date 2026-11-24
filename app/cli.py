@@ -5,6 +5,7 @@
     python app/main.py --cli set-prep --date 2026-11-16 --hour 14 --status 송출완료
     python app/main.py --cli check-db --db 받은파일.db
     python app/main.py --cli programs [--active-on 2026-11-16] [--db 사본.db]
+    python app/main.py --cli journal|report --year 2026 --month 11 [--out-dir 폴더] [--db 사본.db]
     (플랫폼은 --input 입력.json --result 결과.json 으로 부른다)
 
 결과는 --result 파일과 표준출력 마지막 줄에 JSON 한 줄. 종료 코드 0 성공 / 1 실패.
@@ -20,11 +21,13 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from app.config import load_config
+from app.config import data_root, load_config
 from app.db.connection import open_db
 from app.repository import schedule_repo
 from app.services import cell_edit, data
+from app.services import journal as journal_svc
 from app.services import programs as program_svc
+from app.services import report as report_svc
 from app.services import schedule as schedule_svc
 
 EXIT = {"ok": 0, "partial": 2, "error": 1}
@@ -129,8 +132,101 @@ def programs(args: dict[str, Any]) -> dict[str, Any]:
     return _result("ok", f"프로그램 {len(items)}개", {"programs": items}, len(items))
 
 
+MAX_WARNINGS = 20
+
+
+def _progress(pct: int, msg: str) -> None:
+    if sys.stderr is not None:
+        try:
+            print(f"@progress {pct} {msg}", file=sys.stderr, flush=True)
+        except (OSError, ValueError):
+            pass
+
+
+def _year_month(args: dict[str, Any]) -> tuple[int, int] | None:
+    """year+month(정수) 또는 month: "2026-11" 한 칸을 받는다."""
+    try:
+        m = str(args.get("month", "")).strip()
+        if "-" in m and not args.get("year"):
+            y, mo = m.split("-", 1)
+            year, mon = int(y), int(mo)
+        else:
+            year, mon = int(args["year"]), int(m)
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (year, mon) if 2000 <= year <= 2100 and 1 <= mon <= 12 else None
+
+
+def _free_path(folder: Path, stem: str, exts: tuple[str, ...]) -> Path:
+    """기존 파일을 덮지 않는다: 이미 있으면 '이름 (2).확장자'. exts[0]이 대표 파일, 나머지 확장자도 겹치지 않게 본다."""
+    n = 1
+    while True:
+        name = stem if n == 1 else f"{stem} ({n})"
+        if not any((folder / (name + e)).exists() for e in exts):
+            return folder / (name + exts[0])
+        n += 1
+
+
+def _export(args: dict[str, Any], kind: str) -> dict[str, Any]:
+    ym = _year_month(args)
+    if ym is None:
+        return _error('연도와 월을 확인해 주세요. (예: year 2026, month 11 또는 month "2026-11")')
+    year, mon = ym
+    db = _db(args)
+    if db is None or not db.exists():
+        return _error("편성 데이터 파일이 없습니다.")
+    folder = Path(args["out_dir"]) if args.get("out_dir") else data_root() / "보고서"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        return _error(f"저장 폴더를 만들 수 없습니다: {e}")
+    label, exts = ("방송일지", (".xlsx",)) if kind == "journal" else ("방송실시결과", (".hwpx", ".hwp"))
+    path = _free_path(folder, f"{label}_{year}-{mon:02d}", exts)
+    _progress(10, "편성표 읽는 중")
+    with open_db(db) as conn:   # 읽기만 한다 (받은 사본에 쓰지 않음)
+        status = schedule_repo.month_status_of(conn, f"{year:04d}-{mon:02d}") or schedule_svc.STATUS_NONE
+        _progress(40, f"{label} 만드는 중")
+        if kind == "journal":
+            r = journal_svc.export_journal(conn, year, mon, str(path))
+        else:
+            r = report_svc.export_report(conn, year, mon, str(path))
+        conn.rollback()
+    if not r.get("ok"):
+        return _error(" ".join(r.get("errors", [])) or f"{label}를 만들지 못했습니다.")
+    files = [str(path)] + ([r["hwp_path"]] if r.get("hwp_path") else [])
+    svc_warnings = list(r.get("warnings") or [])
+    head: list[str] = []
+    if status == schedule_svc.STATUS_NONE:
+        head.append(f"{mon}월 편성이 아직 없습니다. 빈 {label}일 수 있습니다.")
+    elif status not in ("확정", "마감"):
+        head.append(f"{mon}월 편성이 아직 '{status}' 상태입니다. 확정 전 내용으로 만들었습니다.")
+    all_count = len(head) + len(svc_warnings)
+    # 상태 경고는 맨 앞, 서비스 경고는 최대 20줄 + "외 N건" (전체 개수만 알려 주고 파일은 따로 만들지 않는다)
+    shown = svc_warnings[:MAX_WARNINGS]
+    if len(svc_warnings) > MAX_WARNINGS:
+        shown.append(f"외 {len(svc_warnings) - MAX_WARNINGS}건")
+    warnings = head + shown
+    _progress(100, "끝")
+    out = {"file": str(path), "files": files, "year": year, "month": f"{year}-{mon:02d}",
+           "month_status": status, "warnings": warnings, "warnings_all_count": all_count}
+    if kind == "report":
+        out["summary"] = r.get("summary")
+    msg = f"{year}년 {mon}월 {label} 파일을 만들었습니다: {path.name}" + (" (hwp도 저장)" if len(files) > 1 else "")
+    res = _result("ok", msg, out, len(files))
+    res["outputs"] = files
+    return res
+
+
+def journal(args: dict[str, Any]) -> dict[str, Any]:
+    return _export(args, "journal")
+
+
+def report(args: dict[str, Any]) -> dict[str, Any]:
+    return _export(args, "report")
+
+
 COMMANDS = {"lookup": lookup, "month": month, "set-prep": set_prep, "check-db": check_db,
-            "programs": programs}
+            "programs": programs, "journal": journal, "report": report}
 
 
 def _emit(result: dict[str, Any], result_path: str | None) -> None:
@@ -154,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", choices=sorted(COMMANDS))
     p.add_argument("--input", help="입력 JSON 파일")
     p.add_argument("--result", help="결과 JSON을 쓸 파일")
-    for name in ("db", "date", "hour", "year", "month", "status", "active_on"):
+    for name in ("db", "date", "hour", "year", "month", "status", "active_on", "out_dir"):
         p.add_argument(f"--{name.replace('_', '-')}", dest=name)
     ns = p.parse_args(argv)
 

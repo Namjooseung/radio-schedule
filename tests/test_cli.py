@@ -104,6 +104,53 @@ def test_programs(tmp_path, db, monkeypatch):
     assert code == 1 and "YYYY-MM-DD" in r["message"]
 
 
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    h = tmp_path / "home"
+    monkeypatch.setenv("SONEFM_HOME", str(h))
+    monkeypatch.setattr("app.services.report.save_as_hwp", lambda *a, **k: False)   # 한글 프로그램 없이
+    return h
+
+
+@pytest.mark.parametrize("cmd, ext", [("journal", ".xlsx"), ("report", ".hwpx")])
+def test_journal_report_성공과_기본_폴더(tmp_path, db, home, cmd, ext):
+    code, r = run(tmp_path, cmd, "--db", str(db), "--year", "2026", "--month", "11")
+    assert code == 0 and r["status"] == "ok"
+    f = Path(r["data"]["file"])
+    assert f.exists() and f.suffix == ext and f.parent == home / "보고서"
+    assert r["data"]["files"] == [str(f)] == r["outputs"] and r["data"]["month"] == "2026-11"
+    assert any("작성중" in w for w in r["data"]["warnings"])
+    code, r2 = run(tmp_path, cmd, "--db", str(db), "--year", "2026", "--month", "11")   # 덮지 않고 번호
+    assert code == 0 and r2["data"]["file"] != r["data"]["file"] and Path(r2["data"]["file"]).exists()
+
+
+def test_journal_경고는_20줄까지만(tmp_path, db, home, monkeypatch):
+    monkeypatch.setattr("app.services.journal.export_journal",
+                        lambda c, y, m, p: {"ok": True, "path": p, "warnings": [f"빈칸 {i}" for i in range(50)]})
+    code, r = run(tmp_path, "journal", "--db", str(db), "--year", "2026", "--month", "11", "--out-dir", str(tmp_path / "o"))
+    w = r["data"]["warnings"]
+    assert code == 0 and "작성중" in w[0] and w[1] == "빈칸 0" and w[-1] == "외 30건"
+    assert len(w) == 1 + 20 + 1 and r["data"]["warnings_all_count"] == 51
+    assert list((tmp_path / "o").glob("*.txt")) == []
+
+
+def test_journal_입력파일_month_한칸_out_dir(tmp_path, db, home):
+    out = tmp_path / "out"
+    inp = tmp_path / "in.json"
+    inp.write_text(json.dumps({"db": str(db), "month": "2026-11", "out_dir": str(out)}), encoding="utf-8")
+    code, r = run(tmp_path, "journal", "--input", str(inp))
+    assert code == 0 and Path(r["data"]["file"]).parent == out and not (home / "보고서").exists()
+
+
+@pytest.mark.parametrize("cmd", ["journal", "report"])
+@pytest.mark.parametrize("year, mon", [("2026", "13"), ("2026", "0"), ("2026", "가"), (None, "11")])
+def test_journal_report_잘못된_월(tmp_path, db, home, cmd, year, mon):
+    argv = [cmd, "--db", str(db), "--month", mon] + (["--year", year] if year else [])
+    code, r = run(tmp_path, *argv)
+    assert code == 1 and r["status"] == "error" and "월" in r["message"]
+    assert not (home / "보고서").exists()
+
+
 def test_check_db(tmp_path, db):
     assert run(tmp_path, "check-db", "--db", str(db))[0] == 0
     bad = tmp_path / "bad.db"
