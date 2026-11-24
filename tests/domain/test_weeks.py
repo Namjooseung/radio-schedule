@@ -31,6 +31,13 @@ def test_11월의_주_목록():
     assert weeks_of_month(2026, 10)[-1] == D("2026-10-26")
 
 
+def test_n번째_주():
+    from app.domain.weeks import nth_week_of_month
+    assert nth_week_of_month(2026, 11, 1) == D("2026-11-02")   # 11/1(일)은 10월 소속이라 첫 주는 11/2
+    assert nth_week_of_month(2026, 11, 5) == D("2026-11-30")
+    assert nth_week_of_month(2026, 11, 6) is None and nth_week_of_month(2026, 11, 0) is None
+
+
 def test_1일이_월요일인_달():
     assert weeks_of_month(2026, 6)[0] == D("2026-06-01")
 

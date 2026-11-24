@@ -43,6 +43,12 @@ def week_index_in_month(monday: date) -> int:
     return weeks_of_month(y, m).index(monday_of(monday)) + 1
 
 
+def nth_week_of_month(year: int, month: int, n: int) -> date | None:
+    """그 달 소속 n번째(1부터) 주의 월요일. 그런 주가 없으면 None."""
+    weeks = weeks_of_month(year, month)
+    return weeks[n - 1] if 1 <= n <= len(weeks) else None
+
+
 def week_dates(monday: date) -> list[date]:
     return [monday + timedelta(days=i) for i in range(7)]
 

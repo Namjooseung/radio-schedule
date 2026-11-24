@@ -151,6 +151,77 @@ def test_journal_report_잘못된_월(tmp_path, db, home, cmd, year, mon):
     assert not (home / "보고서").exists()
 
 
+def _cell(r, day, hour):
+    d = next(x for x in r["data"]["days"] if x["date"] == day)
+    return next((c for c in d["cells"] if c["hour"] == hour), None)
+
+
+def test_week_날짜로_주_찾기(tmp_path, db):
+    code, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-11-05")   # 목요일
+    d = r["data"]
+    assert code == 0 and d["week_start"] == "2026-11-02" and d["week_end"] == "2026-11-08"
+    assert [x["date"] for x in d["days"]][0] == "2026-11-02" and len(d["days"]) == 7
+    assert d["month"] == "2026-11" and d["week"] == 1 and d["month_status"] == "작성중"
+    assert d["show_episode"] is False
+    c = _cell(r, "2026-11-03", 11)
+    assert c == {"hour": 11, "name": "골목살이 정류장", "kind": "본방"}   # 회차는 기본 숨김
+    assert any("작성중" in w for w in d["warnings"])
+    assert not any("actual_change_note" in json.dumps(x) for x in d["days"])
+
+
+def test_week_month_week_와_show_episode(tmp_path, db):
+    code, r = run(tmp_path, "week", "--db", str(db), "--month", "2026-11", "--week", "3", "--show-episode", "true")
+    assert code == 0 and r["data"]["week_start"] == "2026-11-16" and r["data"]["show_episode"] is True
+    assert _cell(r, "2026-11-17", 11)["episode"] == 43
+    inp = tmp_path / "in.json"
+    inp.write_text(json.dumps({"db": str(db), "month": "2026-11", "week": 2, "show_episode": True}), encoding="utf-8")
+    code, r = run(tmp_path, "week", "--input", str(inp))
+    assert code == 0 and _cell(r, "2026-11-10", 11)["episode"] == 42
+
+
+def test_week_회차는_프로그램_설정이_숨기면_안_나감(tmp_path, db):
+    c = connect(db)
+    c.execute("UPDATE programs SET show_episode = 0")
+    c.commit()
+    c.close()
+    _, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-11-03", "--show-episode", "true")
+    assert "episode" not in _cell(r, "2026-11-03", 11)
+
+
+def test_week_다음_달에_걸친_주는_앞_달_소속(tmp_path, db):
+    _, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-11-30")   # 11/30~12/6, 11월 소속(12월 칸은 아직 없음)
+    assert r["data"]["month"] == "2026-11" and r["data"]["week"] == 5
+    _, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-11-01")   # 일요일 → 10/26 주, 10월 소속
+    assert r["data"]["week_start"] == "2026-10-26" and r["data"]["month"] == "2026-10"
+    _, r = run(tmp_path, "week", "--db", str(db), "--month", "2026-11", "--week", "5")
+    assert r["data"]["week_start"] == "2026-11-30" and r["data"]["week_end"] == "2026-12-06"
+
+
+def test_week_빈_편성은_경고(tmp_path, db):
+    code, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-10-28")
+    assert code == 0 and all(x["cells"] == [] for x in r["data"]["days"]) and r["count"] == 0
+    assert "편성이 아직 없습니다" in r["data"]["warnings"][0] and r["data"]["month_status"] == "미작성"
+    _, r = run(tmp_path, "week", "--db", str(db), "--date", "2026-11-03")   # 일부 빈칸
+    assert any("빈칸" in w for w in r["data"]["warnings"])
+    assert set(r) == {"status", "count", "data", "outputs", "skipped", "message"}
+
+
+@pytest.mark.parametrize("argv", [
+    ["--date", "내일"], ["--date", "2026-11-03", "--month", "2026-11", "--week", "1"],
+    ["--month", "2026-11"], ["--month", "2026-11", "--week", "6"], ["--month", "2026-11", "--week", "0"],
+    ["--month", "2026-13", "--week", "1"], ["--month", "2026-11", "--week", "첫"],
+    ["--date", "2026-11-03", "--show-episode", "어쩌면"],
+])
+def test_week_잘못된_입력은_종료코드_1(tmp_path, db, argv):
+    code, r = run(tmp_path, "week", "--db", str(db), *argv)
+    assert code == 1 and r["status"] == "error" and r["message"]
+
+
+def test_week_db_없음(tmp_path):
+    code, r = run(tmp_path, "week", "--db", str(tmp_path / "없음.db"), "--date", "2026-11-03")
+    assert code == 1 and "없습니다" in r["message"]
+
+
 def test_check_db(tmp_path, db):
     assert run(tmp_path, "check-db", "--db", str(db))[0] == 0
     bad = tmp_path / "bad.db"

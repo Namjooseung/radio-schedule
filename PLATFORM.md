@@ -53,6 +53,7 @@ SoneFM.exe --cli <명령> --input 입력.json --result 결과.json              
 | `programs` | 프로그램 목록(이름순): id, 이름, 별칭, 시작·종료일, 고정 편성·특집 여부. `active_on`을 주면 그날 방영 중인 것만. 읽기만 함 |
 | `journal` | `year`+`month`(또는 `month: "2026-11"`), `out_dir`(기본 `Documents\SoneFM\보고서\`), `db` → 방송일지 xlsx. 기존 파일은 덮지 않고 `(2)`를 붙임. 읽기만 함. `data`: `file`, `files`, `month`, `month_status`, `warnings`(편성 미확정·빈칸 등) |
 | `report` | 입력은 `journal`과 같음 → 방송실시결과 보고서 hwpx(한글이 있으면 hwp도 `files`에). `data.summary`에 집계 |
+| `week` | 한 주(월~일) 편성표. `date`(그 날짜의 주, 기본 오늘) 또는 `month`("2026-11")+`week`(그 달 n번째 주), `show_episode`(기본 false). 결과 data는 sonefm-media `schedule-week` 템플릿 입력(`week_start`, `days[{date, cells[{hour,name,kind,episode}]}]`, `show_episode`)에 `week_end`, `month_status`, `warnings`가 더해진 모양. 계획 기준, 읽기만 함 |
 | `check-db` | 받은 편성 데이터 파일 검사 + 이 버전 형식으로 마이그레이션 (**사본에만**) |
 
 - 모두 `db`(편성 데이터 파일 경로)를 받을 수 있고, 없으면 이 PC의 `config.json` DB를 쓴다. 플랫폼은 편성 직원이 내보낸 파일의 **사본**을 넘긴다.

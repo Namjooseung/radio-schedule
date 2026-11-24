@@ -77,6 +77,23 @@
       },
       "output": { "file": "만든 hwpx 경로", "files": "만든 파일 경로 목록(hwp 있으면 포함)", "month": "YYYY-MM", "month_status": "그 달 편성 상태", "warnings": "확인할 점(상태 경고 먼저, 나머지는 최대 20줄 + '외 N건')", "warnings_all_count": "줄이기 전 경고 전체 개수", "summary": "총 방송분 등 집계" }
     },
+    "week": {
+      "summary": "한 주 편성표(월~일). sonefm-media schedule-week 템플릿이 그대로 받는 모양. 편성표(계획) 기준, 읽기만 함",
+      "timeout": 60,
+      "input": {
+        "date": { "type": "date", "required": false, "help": "그 날짜가 속한 주(월요일 시작). month와 함께 주면 오류. 둘 다 없으면 오늘" },
+        "month": { "type": "string", "required": false, "help": "'YYYY-MM'. week와 함께 쓴다 (year 정수와 함께 월 숫자도 가능)" },
+        "week": { "type": "int", "required": false, "help": "그 달의 n번째 주 1~6 (월요일이 그 달에 있는 주만 센다)" },
+        "show_episode": { "type": "bool", "required": false, "help": "true면 회차를 넣음. 기본 false" },
+        "db": { "type": "file", "required": false, "help": "편성 데이터 파일. 없으면 이 PC의 편성 데이터" }
+      },
+      "output": {
+        "week_start": "월요일 YYYY-MM-DD", "week_end": "일요일", "month": "주가 속한 달 YYYY-MM", "week": "그 달의 몇째 주",
+        "month_status": "그 달 편성 상태", "show_episode": "회차 포함 여부",
+        "days": "[{date, cells:[{hour, name, kind('재방'이면 재 표시), episode(show_episode가 true이고 표시할 회차일 때만)}]}] 7일, 빈칸은 cells에 없음",
+        "warnings": "확인할 점(최대 20줄 + '외 N건')", "warnings_all_count": "줄이기 전 경고 전체 개수"
+      }
+    },
     "check-db": {
       "summary": "받은 편성 데이터 파일이 쓸 수 있는 파일인지 검사하고 이 버전 형식으로 맞춤 (사본에만 쓸 것)",
       "timeout": 60,
