@@ -19,6 +19,7 @@ datas = [
     (str(ROOT / "app" / "templates" / "report_template.hwpx"), "app/templates"),    # 방송실시결과 보고서 양식
     (str(ROOT / "app" / "templates" / "week_image.html"), "app/templates"),         # 주간 편성표 이미지
     (str(ROOT / "app" / "templates" / "logo.png"), "app/templates"),
+    (str(ROOT / "seed" / "schedule_seed.db"), "seed"),                              # 데이터가 없는 PC의 첫 실행용 가상 편성
     (str(ROOT / "frontend" / "src" / "assets" / "fonts" / "PretendardVariable.woff2"), "frontend/src/assets/fonts"),
 ]
 datas += collect_data_files("holidays")          # 공휴일 이름 번역(ko) 파일
