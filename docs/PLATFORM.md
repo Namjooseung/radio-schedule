@@ -1,7 +1,7 @@
 # SoneFM 편성표 — 플랫폼 연동 안내
 
 상위 폴더(`c:\DEV\Project\SoneFM`)의 통합 플랫폼에서 이 프로그램을 이해하고 데이터를 가져다 쓰기 위한 문서다.
-개발 규칙은 [CLAUDE.md](CLAUDE.md), 요구사항·도메인 규칙·결정 기록은 [PLAN.md](PLAN.md), 시각 디자인은 [DESIGN.md](DESIGN.md), 개발자 실행·빌드는 [docs/개발자_안내.md](docs/개발자_안내.md)가 기준이다. 이 문서는 **바깥에서 보는 데이터와 호출 방법**만 다룬다.
+요구사항·도메인 규칙·결정 기록은 [PLAN.md](PLAN.md), 시각 디자인은 [DESIGN.md](DESIGN.md), 개발자 실행·빌드는 [개발자_안내.md](개발자_안내.md)가 기준이다. 이 문서는 **바깥에서 보는 데이터와 호출 방법**만 다룬다.
 
 ## 한 줄 요약
 
@@ -37,7 +37,7 @@ SoneFM 96.3 월간 **편성표 데스크톱 앱**(v1.3.0, Windows). 엑셀로 �
 
 ## 명령줄 (플랫폼용, 앱 계약 v1)
 
-앱 계약 v1을 따른다. 명령과 입력·출력 목록은 [sonefm-app.json](sonefm-app.json)이 기준이다.
+앱 계약 v1을 따른다. 명령과 입력·출력 목록은 [sonefm-app.json](../packaging/sonefm-app.json)이 기준이다.
 
 ```
 .venv\Scripts\python app/main.py --cli <명령> --input 입력.json --result 결과.json   # 개발
@@ -59,7 +59,7 @@ SoneFM.exe --cli <명령> --input 입력.json --result 결과.json              
 - 사람이 칠 때는 `--date 2026-11-16 --hour 14 --db ...`처럼 인자로 줘도 된다. 코드: `app/cli.py`, 테스트: `tests/test_cli.py`.
 - 화면 exe라 표준출력이 없을 수 있다 → 결과는 `--result` 파일이 기준.
 
-시작할 때 순서: (DB가 없으면 `seed/schedule_seed.db` 복사) → 백업 → 마이그레이션 → 오래된 백업 정리.
+시작할 때 순서: (DB가 없으면 `app/seed/schedule_seed.db` 복사) → 백업 → 마이그레이션 → 오래된 백업 정리.
 
 ## 데이터 위치
 
@@ -120,7 +120,7 @@ m["weeks"], m["status"], m["issues"], m["totals"]   # 주 목록, 월 상태, �
 
 ## 플랫폼에서 연동할 때 지킬 것
 
-- 이 앱의 코드를 고칠 때는 `CLAUDE.md` 규칙을 따른다. 특히:
+- 이 앱의 코드를 고칠 때 지킬 규칙:
   - SQL은 `app/repository/`에서만, 비즈니스 규칙은 `app/domain/` 순수 함수 + pytest.
   - 스키마 변경은 **새 마이그레이션 파일로만**. 다른 프로그램이 이 DB에 자기 테이블을 붙이고 싶어도 이 규칙을 따른다.
   - 서버·클라우드·개인 계정/API 키에 의존하는 기능 금지(개발자가 떠나도 방송국 PC 한 대에서 돌아가야 함). radio2yt의 유튜브 업로드(Google OAuth)는 이 원칙과 충돌하므로, 편성표 앱 안으로 합칠 때는 사용자와 먼저 정한다.

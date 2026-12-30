@@ -10,7 +10,7 @@ from app.db.migrate import apply_migrations
 from app.services import excel as excel_svc
 from app.services import week_image as svc
 
-SAMPLE = Path(__file__).resolve().parent.parent / "samples" / "samples.xlsx"
+SAMPLE = Path(__file__).resolve().parent / "samples" / "samples.xlsx"
 
 
 @pytest.fixture

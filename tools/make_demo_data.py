@@ -1,7 +1,7 @@
 """가상 편성 데이터를 만든다. 등장하는 프로그램 이름은 모두 지어낸 것이다.
 
-- seed/schedule_seed.db : 첫 실행 때 복사되는 데이터. 2026-12 ~ 2027-12, 매일 06~22시 빈칸 없음
-- samples/samples.xlsx  : 테스트용 편성표 엑셀 (2026-09 ~ 2026-11)
+- app/seed/schedule_seed.db : 첫 실행 때 복사되는 데이터. 2026-12 ~ 2027-12, 매일 06~22시 빈칸 없음
+- tests/samples/samples.xlsx  : 테스트용 편성표 엑셀 (2026-09 ~ 2026-11)
 
 앱의 서비스 함수로만 만들고, 끝에 빈칸·오류가 없는지 검사한다.
 실행: python tools/make_demo_data.py
@@ -225,5 +225,5 @@ def make_sample(path: Path) -> None:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    make_seed(ROOT / "seed" / "schedule_seed.db")
-    make_sample(ROOT / "samples" / "samples.xlsx")
+    make_seed(ROOT / "app" / "seed" / "schedule_seed.db")
+    make_sample(ROOT / "tests" / "samples" / "samples.xlsx")

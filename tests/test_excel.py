@@ -11,8 +11,8 @@ from app.io_excel.reader import read_workbook
 from app.services import excel as svc
 from app.services import programs as program_svc
 
-SAMPLE = Path(__file__).resolve().parent.parent / "samples" / "samples.xlsx"
-pytestmark = pytest.mark.skipif(not SAMPLE.exists(), reason="samples/samples.xlsx 없음")
+SAMPLE = Path(__file__).resolve().parent / "samples" / "samples.xlsx"
+pytestmark = pytest.mark.skipif(not SAMPLE.exists(), reason="tests/samples/samples.xlsx 없음")
 
 
 @pytest.fixture

@@ -12,8 +12,8 @@ from app.repository import settings_repo
 from app.services import excel as excel_svc
 from app.services import report as svc
 
-SAMPLE = Path(__file__).resolve().parent.parent / "samples" / "samples.xlsx"
-pytestmark = pytest.mark.skipif(not SAMPLE.exists(), reason="samples/samples.xlsx 없음")
+SAMPLE = Path(__file__).resolve().parent / "samples" / "samples.xlsx"
+pytestmark = pytest.mark.skipif(not SAMPLE.exists(), reason="tests/samples/samples.xlsx 없음")
 HP = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 
 

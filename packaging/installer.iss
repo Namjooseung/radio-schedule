@@ -38,7 +38,7 @@ Name: "desktopicon"; Description: "바탕화면에 아이콘 만들기"; GroupDe
 
 [Files]
 Source: "..\dist\SoneFM\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\sonefm-app.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "sonefm-app.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"

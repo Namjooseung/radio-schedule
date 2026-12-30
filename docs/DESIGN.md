@@ -441,7 +441,7 @@ elevation:
 
 # Vapor UI — design.md
 
-> 한국의 클라우드 IDE/개발자 교육 회사 goorm(구름)이 운영하는 디자인 시스템. goormIDE·goormEDU·goormLEVEL·goorm Cloud·goorm.co 마케팅 사이트가 단일 시각 언어를 공유하도록 설계되었다 [src:1]. 본 문서의 토큰·컴포넌트 값은 공개 배포물이 1차 출처다 — 기준은 `@vapor-ui/core` 1.3.0 배포본이다 [src:4]. goorm 공식 문서 사이트가 서빙하는 CSS 는 크기·타이포그래피·그림자 토큰에서 같은 값을 내놓지만, 색은 이미 더 새 판(1.7.0)의 값을 서빙한다 [src:1] — 차이는 `## Known Gaps` 에 적었다. 초판은 Claude Design 핸드오프 번들에서 합성했으나 그 값이 발행값과 어긋나 `## Colors`(2026-07-29)에 이어 나머지 토큰 절과 `## Components`(2026-08-17)를 전량 교체했다.
+> 한국의 클라우드 IDE/개발자 교육 회사 goorm(구름)이 운영하는 디자인 시스템. goormIDE·goormEDU·goormLEVEL·goorm Cloud·goorm.co 마케팅 사이트가 단일 시각 언어를 공유하도록 설계되었다 [src:1]. 본 문서의 토큰·컴포넌트 값은 공개 배포물이 1차 출처다 — 기준은 `@vapor-ui/core` 1.3.0 배포본이다 [src:4]. goorm 공식 문서 사이트가 서빙하는 CSS 는 크기·타이포그래피·그림자 토큰에서 같은 값을 내놓지만, 색은 이미 더 새 판(1.7.0)의 값을 서빙한다 [src:1] — 차이는 `## Known Gaps` 에 적었다. 초판은 디자인 핸드오프 번들에서 합성했으나 그 값이 발행값과 어긋나 `## Colors`(2026-07-29)에 이어 나머지 토큰 절과 `## Components`(2026-08-17)를 전량 교체했다.
 
 ## Brand & Style
 

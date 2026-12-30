@@ -1,4 +1,4 @@
-"""로고(design/SONE_로고_96.3MHz_고화질.png)로 윈도우 아이콘(packaging/icon.ico)을 만든다.
+"""로고(packaging/SONE_로고_96.3MHz_고화질.png)로 윈도우 아이콘(packaging/icon.ico)을 만든다.
 
 로고 전체를 정사각형 투명 바탕 가운데에 맞춰 넣는다 (2026-11-03 합의: 3안).
 실행: python packaging/make_icon.py   (Pillow 필요 — requirements.txt에 포함)
@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-LOGO = ROOT / "design" / "SONE_로고_96.3MHz_고화질.png"
+LOGO = ROOT / "packaging" / "SONE_로고_96.3MHz_고화질.png"
 OUT_ICO = ROOT / "packaging" / "icon.ico"
 OUT_PREVIEW = ROOT / "packaging" / "icon_preview.png"
 SIZES = [16, 24, 32, 48, 64, 128, 256]

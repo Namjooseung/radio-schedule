@@ -241,7 +241,7 @@ def test_main_py_cli_진입점(tmp_path, db):
 
 
 def test_매니페스트(tmp_path):
-    m = json.loads((ROOT / "sonefm-app.json").read_text(encoding="utf-8"))
+    m = json.loads((ROOT / "packaging" / "sonefm-app.json").read_text(encoding="utf-8"))
     assert m["contract"] == 1 and m["id"] == "sonefm-schedule"
     assert set(m["commands"]) == set(cli.COMMANDS)
     from app import APP_VERSION
