@@ -1,7 +1,7 @@
-# sonefm-schedule — 플랫폼 연동 안내
+# SoneFM 편성표 — 플랫폼 연동 안내
 
 상위 폴더(`c:\DEV\Project\SoneFM`)의 통합 플랫폼에서 이 프로그램을 이해하고 데이터를 가져다 쓰기 위한 문서다.
-개발 규칙은 [CLAUDE.md](CLAUDE.md), 요구사항·도메인 규칙·결정 기록은 [PLAN.md](PLAN.md), 시각 디자인은 [DESIGN.md](../DESIGN.md), 개발자 실행·빌드는 [README.md](README.md)가 기준이다. 이 문서는 **바깥에서 보는 데이터와 호출 방법**만 다룬다.
+개발 규칙은 [CLAUDE.md](CLAUDE.md), 요구사항·도메인 규칙·결정 기록은 [PLAN.md](PLAN.md), 시각 디자인은 [DESIGN.md](DESIGN.md), 개발자 실행·빌드는 [README.md](README.md)가 기준이다. 이 문서는 **바깥에서 보는 데이터와 호출 방법**만 다룬다.
 
 ## 한 줄 요약
 
@@ -19,16 +19,15 @@ SoneFM 96.3 월간 **편성표 데스크톱 앱**(v1.2.1, Windows). 엑셀로 �
 | 항목 | 값 |
 |---|---|
 | OS | Windows 10/11, Microsoft Edge WebView2 런타임 필요 |
-| Python | 3.12 (`sonefm-schedule\.venv`). 의존성: pywebview, openpyxl, holidays |
+| Python | 3.12 (`.venv`). 의존성: pywebview, openpyxl, holidays |
 | 화면 | Vue 3 + Vite → HTML 한 파일(`frontend/dist/index.html`)을 pywebview가 `file://`로 로드. **로컬 서버·포트 없음** |
 | DB | SQLite 파일 하나, 저널 모드 DELETE(WAL 금지) |
-| 작업 폴더 | `sonefm-schedule` 폴더를 cwd로 두어야 `app` 패키지를 찾는다 |
-| 저장소 | https://github.com/Namjooseung/sonefm 의 `sonefm-schedule/` (브랜치 `main`) |
+| 작업 폴더 | 저장소 폴더를 cwd로 두어야 `app` 패키지를 찾는다 |
+| 저장소 | https://github.com/Namjooseung/radio-schedule (브랜치 `main`) |
 
 ## 실행
 
 ```
-cd c:\DEV\Project\SoneFM\sonefm-schedule
 .venv\Scripts\python app/main.py          # 앱 (frontend/dist 빌드 필요)
 .venv\Scripts\python app/main.py --dev    # Vite 개발 서버(localhost:5173) 로드 + 개발자 도구
 .venv\Scripts\python -m pytest -q         # 테스트
@@ -38,7 +37,7 @@ cd c:\DEV\Project\SoneFM\sonefm-schedule
 
 ## 명령줄 (플랫폼용, 앱 계약 v1)
 
-상위 폴더 [APP_CONTRACT.md](../APP_CONTRACT.md) 규칙을 따른다. 명령과 입력·출력 목록은 [sonefm-app.json](sonefm-app.json)이 기준이다.
+앱 계약 v1을 따른다. 명령과 입력·출력 목록은 [sonefm-app.json](sonefm-app.json)이 기준이다.
 
 ```
 .venv\Scripts\python app/main.py --cli <명령> --input 입력.json --result 결과.json   # 개발
@@ -97,7 +96,7 @@ radio2yt의 기본 영상 저장 위치(`Documents\SoneFM\유튜브\`)와 같은
 - 편성표는 "계획"이다. 당일 사고는 `actual_change_note`(실제 변경)로 남는다. 방송일지·보고서는 실제 기준으로 만들어야 한다.
 - `prep_status`(송출 파일 준비 상태)는 지금 수동 토글이고, 유튜브 파이프라인이 쓰도록 만들어 둔 칸이다.
 
-## 데이터 읽기 (Python, cwd = sonefm-schedule)
+## 데이터 읽기 (Python, cwd = 저장소 폴더)
 
 ```python
 from app.config import load_config
@@ -121,7 +120,7 @@ m["weeks"], m["status"], m["issues"], m["totals"]   # 주 목록, 월 상태, �
 
 ## 플랫폼에서 연동할 때 지킬 것
 
-- 이 앱의 코드를 고칠 때는 `sonefm-schedule\CLAUDE.md` 규칙을 따른다. 특히:
+- 이 앱의 코드를 고칠 때는 `CLAUDE.md` 규칙을 따른다. 특히:
   - SQL은 `app/repository/`에서만, 비즈니스 규칙은 `app/domain/` 순수 함수 + pytest.
   - 스키마 변경은 **새 마이그레이션 파일로만**. 다른 프로그램이 이 DB에 자기 테이블을 붙이고 싶어도 이 규칙을 따른다.
   - 서버·클라우드·개인 계정/API 키에 의존하는 기능 금지(개발자가 떠나도 방송국 PC 한 대에서 돌아가야 함). radio2yt의 유튜브 업로드(Google OAuth)는 이 원칙과 충돌하므로, 편성표 앱 안으로 합칠 때는 사용자와 먼저 정한다.
@@ -137,7 +136,7 @@ m["weeks"], m["status"], m["issues"], m["totals"]   # 주 목록, 월 상태, �
 
 | 편성표 쪽 | 플랫폼에서 쓰는 곳 |
 |---|---|
-| `lookup` | 유튜브 영상 레시피: 제목·설명 재료 (상위 [INTEGRATION.md](../INTEGRATION.md)) |
+| `lookup` | 유튜브 영상 레시피: 제목·설명 재료 |
 | `check-db` | 편성 직원이 드라이브에 내보낸 데이터 파일을 받을 때 검사 |
 | 설정 화면 "드라이브 폴더 (보내기·가져오기)" (config.json `auto_export_dir`, 켜짐 여부 `auto_export_enabled`) | **"드라이브로 보내기"**(수동, 미리보기·확인 후) 또는 자동 내보내기(켠 뒤 편성을 바꾸고 60초 뒤·앱을 닫을 때; 켤 때는 안 보냄)로 드라이브 폴더에 `SoneFM편성표_데이터.db`(고정 이름, 임시 파일 후 교체)로 사본을 올림 → 업무자동화 PC로 편성을 넘기는 수단. **이 PC 편성 칸이 0이면 보내지 않고**, 자동은 드라이브 칸이 더 많아도 안 보냄. 덮기 전 기존 드라이브 파일은 이 PC 백업 폴더에 `drive-before-export-*.db`로 보관. 수동 "데이터 내보내기"도 그대로 있음. 같은 폴더에서 **"드라이브에서 가져오기"**(가장 최근 .db를 확인 후 백업·교체, 칸 0이면 막음, 편성표만 쓰는 다른 PC용) |
 

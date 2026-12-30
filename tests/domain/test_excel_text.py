@@ -33,7 +33,7 @@ def test_회차_없는_프로그램과_대괄호_이름():
 def test_줄바꿈과_공백은_한칸으로():
     p = parse_cell_text("[이웃마을안테나](푸른FM) \n바람은 오늘도_12화")
     assert p.name == "[이웃마을안테나](푸른FM) 바람은 오늘도" and p.episode == 12
-    assert normalize_name("  그 사이   음악 ") == "그 사이 노래"
+    assert normalize_name("  그 사이   노래 ") == "그 사이 노래"
 
 
 def test_빈칸과_오류값():

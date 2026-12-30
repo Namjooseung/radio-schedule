@@ -1,50 +1,31 @@
-"""로고(design/SONE_로고_96.3MHz_고화질.png)로 윈도우 아이콘(packaging/icon.ico)을 만든다.
+"""윈도우 아이콘(packaging/icon.ico)을 그린다: 파란 바탕에 편성표 칸.
 
-로고 전체를 정사각형 투명 바탕 가운데에 맞춰 넣는다 (2026-11-03 합의: 3안).
 실행: python packaging/make_icon.py   (Pillow 필요 — requirements.txt에 포함)
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent.parent
-LOGO = ROOT / "design" / "SONE_로고_96.3MHz_고화질.png"
-OUT_ICO = ROOT / "packaging" / "icon.ico"
-OUT_PREVIEW = ROOT / "packaging" / "icon_preview.png"
+OUT_ICO = Path(__file__).resolve().parent / "icon.ico"
 SIZES = [16, 24, 32, 48, 64, 128, 256]
-MARGIN = 0.04   # 가장자리 여백 비율
+BLUE, WHITE, PALE = "#2A6FF3", "#FFFFFF", "#A9C7FF"
 
 
-def square_logo(size: int = 1024) -> Image.Image:
-    logo = Image.open(LOGO).convert("RGBA")
-    bbox = logo.getbbox()                 # 투명 여백 잘라내기
-    if bbox:
-        logo = logo.crop(bbox)
-    inner = int(size * (1 - 2 * MARGIN))
-    scale = inner / max(logo.width, logo.height)
-    logo = logo.resize((max(1, round(logo.width * scale)), max(1, round(logo.height * scale))), Image.LANCZOS)
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    canvas.paste(logo, ((size - logo.width) // 2, (size - logo.height) // 2), logo)
-    return canvas
-
-
-def main() -> None:
-    big = square_logo()
-    big.save(OUT_ICO, sizes=[(s, s) for s in SIZES])
-    # 미리보기: 실제 크기별로 나란히
-    pad = 12
-    width = sum(SIZES) + pad * (len(SIZES) + 1)
-    preview = Image.new("RGBA", (width, 256 + pad * 2), (255, 255, 255, 255))
-    x = pad
-    for s in SIZES:
-        img = big.resize((s, s), Image.LANCZOS)
-        preview.paste(img, (x, pad + 256 - s), img)
-        x += s + pad
-    preview.save(OUT_PREVIEW)
-    print(f"아이콘: {OUT_ICO}\n미리보기: {OUT_PREVIEW}")
+def draw(size: int = 1024) -> Image.Image:
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    u = size / 16
+    d.rounded_rectangle((0, 0, size - 1, size - 1), radius=3 * u, fill=BLUE)
+    for row in range(3):
+        for col in range(3):
+            x, y = (2.5 + col * 4) * u, (2.5 + row * 4) * u
+            d.rounded_rectangle((x, y, x + 3 * u, y + 3 * u), radius=0.6 * u,
+                                fill=WHITE if (row + col) % 2 == 0 else PALE)
+    return img
 
 
 if __name__ == "__main__":
-    main()
+    draw().save(OUT_ICO, sizes=[(s, s) for s in SIZES])
+    print(f"아이콘: {OUT_ICO}")

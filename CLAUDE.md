@@ -29,11 +29,11 @@
 - 프론트 빌드: `cd frontend && npm run build` (결과물을 앱이 로드)
 - 앱 실행: `python app/main.py` (개발 모드에서는 Vite 개발 서버를 로드하는 옵션 제공)
 - 테스트: `pytest -q`
-- 플랫폼용 명령줄: `python app/main.py --cli <명령>` (`app/cli.py`). 상위 `../APP_CONTRACT.md` 규칙을 따른다. 명령을 추가·변경하면 `sonefm-app.json`, `tests/test_cli.py`, `PLATFORM.md`를 같이 고친다.
+- 플랫폼용 명령줄: `python app/main.py --cli <명령>` (`app/cli.py`). 앱 계약 v1(인자·결과 JSON·종료 코드, `PLATFORM.md` 참고)을 따른다. 명령을 추가·변경하면 `sonefm-app.json`, `tests/test_cli.py`, `PLATFORM.md`를 같이 고친다.
 - 패키징: `pyinstaller packaging/sonefm.spec` → Inno Setup으로 `packaging/installer.iss` 컴파일
 
 ## 디자인
-- 시각 디자인(색, 폰트, 간격, 컴포넌트 모양)은 루트의 **`../DESIGN.md`**(모든 앱 공통)를 따른다. 화면 작업 전에 반드시 읽는다.
+- 시각 디자인(색, 폰트, 간격, 컴포넌트 모양)은 **`DESIGN.md`**를 따른다. 화면 작업 전에 반드시 읽는다.
 - `design/mockup.html`은 화면 구성 참고용이다 (무엇이 어디에 있는지, 칸에 어떤 정보가 보이는지). 색·폰트 등 스타일이 DESIGN.md와 다르면 **DESIGN.md가 우선**.
 - 디자인 값은 `frontend/src/styles/tokens.css`의 CSS 변수로만 정의하고 컴포넌트에서 색을 직접 쓰지 않는다.
 - 앱은 오프라인으로 동작하므로 웹폰트는 CDN이 아니라 `frontend/src/assets/fonts/`에 넣어 로컬 로드한다.
