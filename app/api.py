@@ -268,7 +268,7 @@ class Api:
         return self._run("report_export", lambda c: report_service.export_report(c, int(year), int(month), path))
 
     def week_image_export(self, year: int, month: int) -> dict[str, Any]:
-        """그 달 첫째 주 비치용 편성표 이미지(PNG)를 저장 (저장 창)."""
+        """그 달 첫째 주 편성표 이미지(PNG)를 저장 (저장 창)."""
         picked = self._dialog("save", save_filename=f"주간편성표_{int(year)}년{int(month):02d}월.png",
                               file_types=("이미지 파일 (*.png)",))
         if not picked:

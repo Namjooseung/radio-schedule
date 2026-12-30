@@ -1,4 +1,4 @@
-"""비치용 주간 편성표 이미지: 첫째 주를 고르고, Edge가 있으면 실제 PNG까지 만든다."""
+"""주간 편성표 이미지: 첫째 주를 고르고, Edge가 있으면 실제 PNG까지 만든다."""
 from pathlib import Path
 
 import pytest

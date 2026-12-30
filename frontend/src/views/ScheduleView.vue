@@ -230,7 +230,7 @@ async function exportExcelAll() {
 
 async function exportWeekImage() {
   busy.value = true
-  flash('비치용 편성표 이미지를 만드는 중입니다. 잠시만 기다려 주세요.')
+  flash('편성표 이미지를 만드는 중입니다. 잠시만 기다려 주세요.')
   const r = await api.weekImageExport(year.value, month.value)
   busy.value = false
   if (!r.ok) { flash(r.errors[0], true); return }
@@ -384,7 +384,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <button class="btn btn-sm" @click="logOpen = true">변경 기록</button>
           <button class="btn btn-sm" :disabled="busy" @click="exportExcel">엑셀 내보내기</button>
           <button class="btn btn-sm" :disabled="busy" title="편성이 있는 모든 달을 한 파일로 (달마다 탭, 최신 달이 왼쪽)" @click="exportExcelAll">전체 내보내기(모든 달)</button>
-          <button class="btn btn-sm" :disabled="busy" title="이 달 첫째 주 편성표를 이미지 한 장으로 (비치·홈페이지용)" @click="exportWeekImage">비치용 이미지</button>
+          <button class="btn btn-sm" :disabled="busy" title="이 달 첫째 주 편성표를 이미지 한 장으로" @click="exportWeekImage">편성표 이미지 생성</button>
           <button class="btn btn-sm" :aria-pressed="panelOpen" @click="panelOpen = !panelOpen">{{ panelOpen ? '패널 닫기' : '패널 열기' }}</button>
         </div>
         <div v-if="errors.length" class="callout callout-danger" role="alert">
