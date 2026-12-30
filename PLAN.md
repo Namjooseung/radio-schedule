@@ -261,7 +261,7 @@ sonefm-scheduler/
   DESIGN.md                 -- 시각 디자인 규칙
   design/
     mockup.html             -- 편성표 화면 구성 시안 (레이아웃 참고용)
-  README.md                 -- 개발자용 실행·빌드 방법
+  README.md                 -- 소개·설치 (개발자용 실행·빌드는 docs/개발자_안내.md)
   docs/
     인수인계_사용법.md        -- 비개발자용 (스크린샷 포함)
     인수인계_문제해결.md
