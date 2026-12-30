@@ -65,6 +65,7 @@ export const excelAnalyze = (path) => call('excel_analyze', path)
 export const excelImport = (path, titles, mapping, overwrite = true) => call('excel_import', path, titles, mapping, overwrite)
 export const excelExport = (year, month) => call('excel_export', year, month)
 export const excelExportAll = () => call('excel_export_all')
+export const weekImageExport = (year, month) => call('week_image_export', year, month)
 export const journalExport = (year, month) => call('journal_export', year, month)
 export const reportExport = (year, month) => call('report_export', year, month)
 

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Pretendard Variable"; src: url("PretendardVariable.woff2") format("woff2-variations"); font-weight: 45 920; font-display: block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* 방송국이 쓰는 Canva 주간 편성표 양식(1080x1080). 색은 이 양식 전용 값. */
+  body { font-family: "Pretendard Variable", "Malgun Gothic", sans-serif; overflow: hidden; width: 1080px; height: 1080px; background: #EBEBEB; position: relative; }
+  .top { position: absolute; left: 21px; right: 23px; top: 24px; height: 121px; display: flex; gap: 21px; }
+  .box { background: #FFFFFF; display: flex; align-items: center; }
+  .logobox { width: 222px; justify-content: center; flex: none; }
+  .logobox img { max-width: 200px; max-height: 100px; object-fit: contain; }
+  .titlebox { flex: 1; padding: 0 16px 0 22px; gap: 12px; min-width: 0; }
+  .env { flex: none; width: 70px; height: 60px; margin-top: 18px; }
+  .txt { flex: 1; min-width: 0; padding-left: 4px; }
+  .txt h1 { font-size: 29px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: #1E1E1E; margin-bottom: 6px; white-space: nowrap; }
+  .txt p { font-size: 14.5px; line-height: 1.4; font-weight: 400; color: #1E1E1E; white-space: nowrap; }
+  /* 연도 장식: 숫자마다 로고 색을 하나씩 */
+  .year { flex: none; font-size: 68px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
+  .year span:nth-child(1) { color: #1E7BF2; } .year span:nth-child(2) { color: #FF5A4A; }
+  .year span:nth-child(3) { color: #FFC41C; } .year span:nth-child(4) { color: #6BBF00; }
+  .tablewrap { position: absolute; left: 0; right: 0; top: 161px; }
+  table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 15px; line-height: 1.2; color: #1E1E1E; }
+  th, td { border: 1px solid #D2D2D2; padding: 2px 3px; text-align: left; vertical-align: middle; font-weight: 400; background: #FFFFFF; }
+  thead th { background: #BDBDBD; text-align: center; font-size: 15px; font-weight: 700; height: 21px; border-color: #D2D2D2; }
+  th.hr { background: #BDBDBD; text-align: center; font-weight: 700; font-size: 16px; width: 74px; white-space: nowrap; border-color: #D2D2D2; }
+  td.all { text-align: center; font-weight: 700; font-size: 1.05em; }
+</style>
+</head>
+<body>
+<script>
+/* services/week_image.py가 아래 자리에 {month, days}를 넣는다. 글자는 항상 textContent로 넣는다. */
+var D = /*DATA*/null;
+/* 비치용 이미지에서만 다르게 적는 이름과 안내 문구 */
+var RENAME = { "굿모닝!": "굿모닝 SoneFM (BGM)", "굿바이!": "굿바이 SoneFM" };
+var NOTICE = [
+  "사연신청 및 신청곡은 수원공동체라디오 카카오 채널로 보내주세요",
+  "점심 신청곡, 퇴근길 플레이리스트를 통해 나갑니다.",
+  "방송국의 사정으로 일일편성이 변경될 수 있습니다."
+];
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function nm(name) { return Object.prototype.hasOwnProperty.call(RENAME, name) ? RENAME[name] : name; }
+
+/* 글꼴이 준비된 뒤에 그린다(글자 크기 맞추기가 정확해짐). */
+document.fonts.load('500 20px "Pretendard Variable"').then(draw, draw);
+function draw() {
+  var ym = D.month.split("-");
+  var title = ym[0] + "년 " + parseInt(ym[1], 10) + "월 주간편성표";
+
+  var top = el("div", "top");
+  var lb = el("div", "box logobox");
+  var lg = el("img"); lg.src = "logo.png"; lb.appendChild(lg);
+  top.appendChild(lb);
+
+  var tb = el("div", "box titlebox");
+  var env = document.createElement("div"); env.className = "env";
+  env.innerHTML = '<svg viewBox="0 0 70 60" width="70" height="60"><g transform="rotate(-18 35 30)"><rect x="6" y="14" width="58" height="36" fill="#F6C6D4" stroke="#E9A3B8" stroke-width="1.2"/><path d="M6 14 L35 36 L64 14" fill="#FBD8E3" stroke="#E9A3B8" stroke-width="1.2"/><path d="M6 50 L28 31 M64 50 L42 31" stroke="#E9A3B8" stroke-width="1"/><path d="M35 33 C28 27 31 20 35 24 C39 20 42 27 35 33Z" fill="#EE5C85"/></g></svg>';
+  tb.appendChild(env);
+  var txt = el("div", "txt");
+  var h1 = el("h1", null, title); txt.appendChild(h1);
+  NOTICE.forEach(function (n) { txt.appendChild(el("p", null, n)); });
+  tb.appendChild(txt);
+  var yr = el("div", "year");
+  ym[0].split("").forEach(function (n) { yr.appendChild(el("span", null, n)); });
+  tb.appendChild(yr);
+  top.appendChild(tb);
+  document.body.appendChild(top);
+
+  var days = D.days;
+  var byDay = days.map(function (d) {
+    var m = {}; d.cells.forEach(function (c) { m[c.hour] = nm(c.name); }); return m;
+  });
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  var table = document.createElement("table");
+  var thead = document.createElement("thead"), hr = document.createElement("tr");
+  hr.appendChild(el("th", null, "시간"));
+  days.forEach(function (d) {
+    var p = String(d.date).split("-");
+    hr.appendChild(el("th", null, WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]));
+  });
+  thead.appendChild(hr); table.appendChild(thead);
+  var tbody = document.createElement("tbody");
+  for (var h = 6; h <= 22; h++) {
+    var tr = document.createElement("tr");
+    tr.appendChild(el("th", "hr", h + ":00"));
+    var names = byDay.map(function (m) { return m[h] || ""; });
+    var same = days.length === 7 && names[0] && names.every(function (n) { return n === names[0]; });
+    if (same) {
+      var td = el("td", "all", names[0]); td.colSpan = days.length; tr.appendChild(td);
+    } else {
+      names.forEach(function (n) { tr.appendChild(el("td", null, n)); });
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  var wrap = el("div", "tablewrap"); wrap.appendChild(table);
+  document.body.appendChild(wrap);
+
+  /* 표가 아래 여백(20px)까지 차게: 먼저 글자를 줄여 넘치지 않게 맞추고, 남는 높이는 행마다 고르게 나눈다. */
+  var avail = 1060 - 161, size = 15;
+  while (table.offsetHeight > avail && size > 8) {
+    size -= 0.25;
+    table.style.fontSize = size + "px";
+  }
+  var rows = tbody.querySelectorAll("tr");
+  var extra = (avail - table.offsetHeight) / rows.length;
+  if (extra > 0) {
+    for (var i = 0; i < rows.length; i++) {
+      var cells = rows[i].children;
+      for (var j = 0; j < cells.length; j++) {
+        cells[j].style.paddingTop = (2 + extra / 2) + "px";
+        cells[j].style.paddingBottom = (2 + extra / 2) + "px";
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>

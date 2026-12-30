@@ -31,6 +31,7 @@ from app.services import report as report_service
 from app.services import settings as settings_service
 from app.services import programs as program_service
 from app.services import schedule as schedule_service
+from app.services import week_image as week_image_service
 
 log = logging.getLogger("sonefm.api")
 
@@ -265,6 +266,16 @@ class Api:
         if not path.lower().endswith(".hwpx"):
             path += ".hwpx"
         return self._run("report_export", lambda c: report_service.export_report(c, int(year), int(month), path))
+
+    def week_image_export(self, year: int, month: int) -> dict[str, Any]:
+        """그 달 첫째 주 비치용 편성표 이미지(PNG)를 저장 (저장 창)."""
+        picked = self._dialog("save", save_filename=f"주간편성표_{int(year)}년{int(month):02d}월.png",
+                              file_types=("이미지 파일 (*.png)",))
+        if not picked:
+            return {"ok": True, "cancelled": True}
+        path = picked if picked.lower().endswith(".png") else picked + ".png"
+        return self._run("week_image_export",
+                         lambda c: week_image_service.export_week_image(c, int(year), int(month), path))
 
     # ── 설정: 운영 기준값·임시공휴일 ──────────────
     def settings_get(self) -> dict[str, Any]:
